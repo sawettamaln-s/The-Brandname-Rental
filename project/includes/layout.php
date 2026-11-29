@@ -10,6 +10,17 @@ function page_base(string $area): string
     return $area === 'admin' ? '../' : '';
 }
 
+/** URL เต็มของหน้าแรกของเว็บ (ลงท้ายด้วย /) ใช้กับ og:image ที่ต้องเป็น URL เต็ม */
+function site_root_url(string $area): string
+{
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    $dir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
+    if ($area === 'admin') {
+        $dir = str_replace('\\', '/', dirname($dir));
+    }
+    return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . rtrim($dir, '/') . '/';
+}
+
 /**
  * @param string $active  ชื่อเมนูที่กำลังเปิด ใช้ไฮไลต์เมนู เช่น 'home', 'cart', 'orders'
  */
@@ -18,6 +29,9 @@ function page_start(string $title, string $area = 'shop', string $active = ''): 
     $base = page_base($area);
     $nav = $area === 'admin' ? admin_nav() : shop_nav();
     $has_badge = (bool) array_filter($nav, fn($item) => !empty($item['count']));
+    $site = site_root_url($area);
+    $share_title = SHOP_NAME . ' · เช่ากระเป๋าแบรนด์เนม';
+    $share_text = 'เว็บร้านเช่ากระเป๋าแบรนด์เนม เลือกวันเช่า แนบสลิป ติดตามสถานะ พร้อมระบบหลังร้าน';
     ?>
 <!DOCTYPE html>
 <html lang="th">
@@ -25,6 +39,17 @@ function page_start(string $title, string $area = 'shop', string $active = ''): 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo e($title); ?> · <?php echo SHOP_NAME; ?></title>
+    <meta name="description" content="<?php echo e($share_text); ?>">
+    <?php // การ์ดตอนแชร์ลิงก์ในแชตหรือโซเชียล (Open Graph) ต้องใช้ URL เต็ม ?>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<?php echo e($share_title); ?>">
+    <meta property="og:description" content="<?php echo e($share_text); ?>">
+    <meta property="og:image" content="<?php echo e($site); ?>assets/images/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?php echo $base; ?>assets/images/favicon-32.png">
+    <link rel="apple-touch-icon" href="<?php echo $base; ?>assets/images/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Noto+Serif+Thai:wght@500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
@@ -32,18 +57,13 @@ function page_start(string $title, string $area = 'shop', string $active = ''): 
     <link rel="stylesheet" href="<?php echo $base; ?>assets/css/style.css?v=<?php echo (int) @filemtime(APP_ROOT . '/assets/css/style.css'); ?>">
 </head>
 <body class="area-<?php echo e($area); ?>">
-<div class="top-strip">
-    <div class="container<?php echo demo_mode() ? ' has-badge' : ''; ?>">
-        <span><?php echo $area === 'admin' ? 'ระบบหลังร้าน' : 'เช่ารายวัน 1–' . MAX_RENTAL_DAYS . ' วัน · สมาชิกไม่ต้องวางมัดจำ'; ?></span>
-        <?php echo demo_badge($area); ?>
-    </div>
-</div>
 <header class="site-header">
     <div class="container header-inner">
         <a class="brand" href="index.php">
             <span class="brand-name">The Brandname</span>
             <span class="brand-sub">Rental<?php echo $area === 'admin' ? ' · Admin' : ''; ?></span>
         </a>
+        <?php echo demo_badge($area); ?>
         <button type="button" class="nav-toggle<?php echo $has_badge ? ' has-badge' : ''; ?>" aria-expanded="false" aria-controls="site-nav" aria-label="เปิดเมนู">
             <span></span><span></span><span></span>
         </button>

@@ -16,7 +16,7 @@ page_start('เช่ากระเป๋าแบรนด์เนม', 'shop
     <div class="hero-card">
         <div class="hero-kicker">Rent your dream bag</div>
         <h1>กระเป๋าใบโปรด<br>สำหรับวันพิเศษของคุณ</h1>
-        <p>เช่ารายวัน เลือกวันเริ่มเช่าได้เอง ส่งถึงบ้านและส่งคืนทางพัสดุ</p>
+        <p>เช่ารายวัน 1–<?php echo MAX_RENTAL_DAYS; ?> วัน เลือกวันเริ่มเช่าได้เอง ส่งถึงบ้านและส่งคืนทางพัสดุ</p>
         <form action="index.php#bags" method="GET" class="search">
             <?php echo icon('search'); ?>
             <input type="text" name="search" placeholder="ค้นหาแบรนด์หรือรุ่น" value="<?php echo e($search); ?>" aria-label="ค้นหากระเป๋า">
@@ -28,10 +28,11 @@ page_start('เช่ากระเป๋าแบรนด์เนม', 'shop
 <?php if ($search === ''): ?>
     <section class="steps" aria-label="ขั้นตอนการเช่า">
         <div class="step"><div class="step-icon"><?php echo icon('bag'); ?></div><div class="step-title">เลือกกระเป๋า</div><p class="hint">เลือกวันเริ่มเช่าและจำนวนวัน</p></div>
-        <div class="step"><div class="step-icon"><?php echo icon('card'); ?></div><div class="step-title">โอนและแนบสลิป</div><p class="hint">ร้านตรวจสลิปและรับเรื่อง</p></div>
+        <div class="step"><div class="step-icon"><?php echo icon('card'); ?></div><div class="step-title"><span class="step-full">โอนและแนบสลิป</span><span class="step-short">ชำระเงิน</span></div><p class="hint">ร้านตรวจสลิปและรับเรื่อง</p></div>
         <div class="step"><div class="step-icon"><?php echo icon('truck'); ?></div><div class="step-title">รับกระเป๋า</div><p class="hint">จัดส่งให้ถึงก่อนวันเริ่มเช่า</p></div>
         <div class="step"><div class="step-icon"><?php echo icon('box-heart'); ?></div><div class="step-title">ส่งคืน</div><p class="hint">แจ้งเลขพัสดุ รับมัดจำคืน</p></div>
     </section>
+    <p class="steps-note"><?php echo icon('heart'); ?>สมาชิกไม่ต้องวางมัดจำ <a href="member.php">ดูรายละเอียด</a></p>
 <?php endif; ?>
 
 <h2 class="section-title" id="bags"><?php echo icon('sparkle'); ?><?php echo $search === '' ? 'กระเป๋าทั้งหมด' : 'ผลการค้นหา “' . e($search) . '”'; ?><?php echo icon('sparkle'); ?></h2>

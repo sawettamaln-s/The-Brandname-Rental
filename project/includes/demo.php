@@ -108,15 +108,16 @@ function reset_demo(mysqli $conn): bool
     }
 }
 
-/** ป้ายเดโมมุมขวาบนของแถบลาย บอกว่ากำลังดูฝั่งผู้เช่าหรือฝั่งหลังร้าน */
+/** ป้ายเดโมข้างโลโก้ บอกว่ากำลังดูฝั่งผู้เช่าหรือฝั่งหลังร้าน */
 function demo_badge(string $area): string
 {
     if (!demo_mode()) {
         return '';
     }
+    // จอเล็กซ่อนชื่อบทบาท เหลือ "Demo" เพราะโลโก้บอกอยู่แล้วว่าเป็นฝั่งร้านหรือ Admin
     return $area === 'admin'
-        ? '<span class="demo-badge admin">Demo · Admin</span>'
-        : '<span class="demo-badge customer">Demo · Customer</span>';
+        ? '<span class="demo-badge admin">Demo<span class="demo-role"> · Admin</span></span>'
+        : '<span class="demo-badge customer">Demo<span class="demo-role"> · Customer</span></span>';
 }
 
 /**

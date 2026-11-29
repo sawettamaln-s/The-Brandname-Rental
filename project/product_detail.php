@@ -80,6 +80,7 @@ page_start($product['brand'] . ' ' . $product['details'], 'shop', 'home');
             <div class="field">
                 <label for="quantity">จำนวนวัน</label>
                 <input type="number" name="quantity" id="quantity" min="1" max="<?php echo MAX_RENTAL_DAYS; ?>" value="<?php echo e(input('quantity') ?: 1); ?>" required>
+                <div class="hint">เช่าได้ 1–<?php echo MAX_RENTAL_DAYS; ?> วัน</div>
             </div>
             <div class="field">
                 <label for="rental_date">วันที่เริ่มเช่า</label>
