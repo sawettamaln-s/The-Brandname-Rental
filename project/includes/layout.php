@@ -28,16 +28,21 @@ function site_root_url(string $area): string
 }
 
 /**
+ * ส่วนหัว: โลโก้ชิดซ้าย เมนูชิดขวา
+ * ฝั่งร้าน: เมนูหลัก ตะกร้า และเมนูบัญชีแบบกางลง · หลังร้าน: เมนูอยู่แถบซ้าย (admin-side) ส่วนหัวมีแค่ไปหน้าร้านกับออกจากระบบ
+ * จอเล็กรวมทุกรายการไว้ในเมนู 3 ขีด ส่วนตะกร้ายังอยู่ที่ส่วนหัว
+ *
  * @param string $active  ชื่อเมนูที่กำลังเปิด ใช้ไฮไลต์เมนู เช่น 'home', 'cart', 'orders'
  */
 function page_start(string $title, string $area = 'shop', string $active = ''): void
 {
     $base = page_base($area);
-    $nav = $area === 'admin' ? admin_nav() : shop_nav();
-    $has_badge = (bool) array_filter($nav, fn($item) => !empty($item['count']));
+    $admin_in = $area === 'admin' && !empty($_SESSION['admin_id']);
+    $customer_in = $area === 'shop' && !empty($_SESSION['customers_id']);
     $site = site_root_url($area);
     $share_title = SHOP_NAME . ' · เช่ากระเป๋าแบรนด์เนม';
     $share_text = 'เว็บร้านเช่ากระเป๋าแบรนด์เนม เลือกวันเช่า แนบสลิป ติดตามสถานะ พร้อมระบบหลังร้าน';
+    $GLOBALS['admin_shell'] = $admin_in;
     ?>
 <!DOCTYPE html>
 <html lang="th">
@@ -63,34 +68,83 @@ function page_start(string $title, string $area = 'shop', string $active = ''): 
 </head>
 <body class="area-<?php echo e($area); ?>">
 <header class="site-header">
-    <div class="container header-inner">
+    <div class="header-inner">
         <a class="brand" href="index.php">
             <span class="brand-name">The Brandname</span>
             <span class="brand-sub">Rental<?php echo $area === 'admin' ? ' · Admin' : ''; ?></span>
         </a>
         <?php echo demo_badge($area); ?>
-        <button type="button" class="nav-toggle<?php echo $has_badge ? ' has-badge' : ''; ?>" aria-expanded="false" aria-controls="site-nav" aria-label="เปิดเมนู">
-            <span></span><span></span><span></span>
-        </button>
-        <nav class="nav" id="site-nav">
-            <?php foreach ($nav as $item): ?>
-                <?php if (isset($item['post'])): ?>
-                    <form method="POST" action="<?php echo e($item['post']); ?>" class="nav-form">
-                        <?php echo csrf_field(); ?>
-                        <button type="submit" class="nav-link"><?php echo icon($item['icon']); ?><span><?php echo e($item['label']); ?></span></button>
-                    </form>
-                <?php else: ?>
-                    <a class="nav-link<?php echo $item['key'] === $active ? ' active' : ''; ?>" href="<?php echo e($item['href']); ?>">
-                        <?php echo icon($item['icon']); ?><span><?php echo e($item['label']); ?></span>
-                        <?php if (!empty($item['count'])): ?><span class="nav-count"><?php echo (int) $item['count']; ?></span><?php endif; ?>
+        <?php if ($area === 'shop'): ?>
+            <nav class="nav" id="site-nav" aria-label="เมนูหลัก">
+                <?php
+                nav_link(['key' => 'home', 'label' => 'กระเป๋า', 'href' => 'index.php', 'icon' => 'store'], $active);
+                if ($customer_in) {
+                    nav_link(['key' => 'rentals', 'label' => 'การเช่าของฉัน', 'href' => 'rentals.php', 'icon' => 'bag'], $active);
+                    foreach (account_menu() as $item) {
+                        nav_link($item, $active, 'only-mobile');
+                    }
+                } else {
+                    nav_link(['key' => 'login', 'label' => 'เข้าสู่ระบบ', 'href' => 'login.php', 'icon' => 'user'], $active, 'only-mobile');
+                    nav_link(['key' => 'register', 'label' => 'สร้างบัญชี', 'href' => 'register.php', 'icon' => 'heart'], $active, 'only-mobile');
+                }
+                ?>
+            </nav>
+            <div class="header-tools">
+                <?php if ($customer_in): ?>
+                    <?php $count = cart_count(); ?>
+                    <a class="icon-btn<?php echo $active === 'cart' ? ' active' : ''; ?>" href="cart.php" aria-label="ตะกร้า<?php echo $count ? ' ' . $count . ' ใบ' : ''; ?>">
+                        <?php echo icon('cart'); ?><?php if ($count): ?><span class="icon-count"><?php echo $count; ?></span><?php endif; ?>
                     </a>
+                    <?php account_dropdown($active); ?>
+                <?php else: ?>
+                    <a class="nav-link only-desktop<?php echo $active === 'login' ? ' active' : ''; ?>" href="login.php"><?php echo icon('user'); ?><span>เข้าสู่ระบบ</span></a>
+                    <a class="nav-link nav-outline only-desktop<?php echo $active === 'register' ? ' active' : ''; ?>" href="register.php"><?php echo icon('heart'); ?><span>สร้างบัญชี</span></a>
                 <?php endif; ?>
-            <?php endforeach; ?>
-        </nav>
+                <?php nav_toggle(false); ?>
+            </div>
+        <?php elseif ($admin_in): ?>
+            <nav class="nav mobile-only-nav" id="site-nav" aria-label="เมนูหลังร้าน">
+                <?php foreach (admin_menu() as $group => $items): ?>
+                    <div class="nav-group"><?php echo e($group); ?></div>
+                    <?php foreach ($items as $item) { nav_link($item, $active); } ?>
+                <?php endforeach; ?>
+                <div class="nav-group"></div>
+                <?php nav_link(['key' => 'shop', 'label' => 'ไปหน้าร้าน', 'href' => '../index.php', 'icon' => 'store'], $active); ?>
+                <?php nav_link(['key' => 'logout', 'label' => 'ออกจากระบบ', 'post' => 'logout.php', 'icon' => 'logout'], $active); ?>
+            </nav>
+            <div class="header-tools solo">
+                <a class="nav-link only-desktop" href="../index.php"><?php echo icon('store'); ?><span>ไปหน้าร้าน</span></a>
+                <form method="POST" action="logout.php" class="nav-form only-desktop">
+                    <?php echo csrf_field(); ?>
+                    <button type="submit" class="nav-link nav-outline"><?php echo icon('logout'); ?><span>ออกจากระบบ</span></button>
+                </form>
+                <?php nav_toggle(array_sum(admin_counts()) > 0); ?>
+            </div>
+        <?php else: ?>
+            <div class="header-tools solo">
+                <a class="nav-link" href="../index.php"><?php echo icon('store'); ?><span>กลับหน้าร้าน</span></a>
+            </div>
+        <?php endif; ?>
     </div>
 </header>
 <?php if ($area === 'shop') { reminder_banner(); } ?>
+<?php if ($admin_in): ?>
+<div class="admin-shell">
+    <aside class="admin-side" aria-label="เมนูหลังร้าน">
+        <?php foreach (admin_menu() as $group => $items): ?>
+            <div class="side-group"><?php echo e($group); ?></div>
+            <?php foreach ($items as $item): ?>
+                <a class="side-link<?php echo $item['key'] === $active ? ' active' : ''; ?>" href="<?php echo e($item['href']); ?>"<?php echo $item['key'] === $active ? ' aria-current="page"' : ''; ?>>
+                    <?php echo icon($item['icon']); ?><span><?php echo e($item['label']); ?></span>
+                    <?php if (!empty($item['count'])): ?><span class="side-count"><?php echo (int) $item['count']; ?></span><?php endif; ?>
+                </a>
+            <?php endforeach; ?>
+        <?php endforeach; ?>
+    </aside>
+<main class="page admin-main">
+<?php else: ?>
 <main class="container page">
+<?php endif; ?>
     <?php
 }
 
@@ -98,6 +152,9 @@ function page_end(): void
 {
     ?>
 </main>
+<?php if (!empty($GLOBALS['admin_shell'])): ?>
+</div>
+<?php endif; ?>
 <footer class="site-footer">
     <div class="container footer-inner">
         <div>
@@ -115,12 +172,27 @@ function page_end(): void
 (function () {
     const header = document.querySelector('.site-header');
     const toggle = header.querySelector('.nav-toggle');
+    if (!toggle) return;
     toggle.addEventListener('click', function () {
         const open = header.classList.toggle('nav-open');
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         toggle.setAttribute('aria-label', open ? 'ปิดเมนู' : 'เปิดเมนู');
     });
 })();
+
+// เมนูบัญชีแบบกางลง: กดปุ่มเพื่อเปิด/ปิด กดที่อื่นหรือกด Esc เพื่อปิด
+document.querySelectorAll('.dropdown').forEach(function (menu) {
+    const button = menu.querySelector('.dropdown-toggle');
+    function setOpen(open) {
+        menu.classList.toggle('open', open);
+        button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    button.addEventListener('click', function () { setOpen(!menu.classList.contains('open')); });
+    document.addEventListener('click', function (event) { if (!menu.contains(event.target)) setOpen(false); });
+    menu.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') { setOpen(false); button.focus(); }
+    });
+});
 
 // ช่องรหัสผ่าน: ปุ่มรูปตาสำหรับแสดง/ซ่อนรหัส ช่องที่มี data-reveal เริ่มแบบแสดงรหัส (บัญชีทดลองที่กรอกไว้ในโหมดเดโม)
 document.querySelectorAll('.field input[type="password"]').forEach(function (input) {
@@ -167,35 +239,108 @@ document.querySelectorAll('table.table').forEach(function (table) {
     <?php
 }
 
-function shop_nav(): array
+/** ลิงก์หนึ่งรายการในเมนูส่วนหัว รายการที่มี 'post' เป็นปุ่มในฟอร์ม POST (เช่น ออกจากระบบ) */
+function nav_link(array $item, string $active, string $class = ''): void
 {
-    $items = [['key' => 'home', 'label' => 'กระเป๋า', 'href' => 'index.php', 'icon' => 'store']];
-    if (!empty($_SESSION['customers_id'])) {
-        $items[] = ['key' => 'cart', 'label' => 'ตะกร้า', 'href' => 'cart.php', 'icon' => 'cart', 'count' => cart_count()];
-        $items[] = ['key' => 'rentals', 'label' => 'การเช่าของฉัน', 'href' => 'rentals.php', 'icon' => 'bag'];
-        $items[] = ['key' => 'profile', 'label' => 'บัญชี', 'href' => 'profile.php', 'icon' => 'user'];
-        $items[] = ['key' => 'logout', 'label' => 'ออกจากระบบ', 'post' => 'logout.php', 'icon' => 'logout'];
-    } else {
-        $items[] = ['key' => 'login', 'label' => 'เข้าสู่ระบบ', 'href' => 'login.php', 'icon' => 'user'];
-        $items[] = ['key' => 'register', 'label' => 'สร้างบัญชี', 'href' => 'register.php', 'icon' => 'heart'];
+    $class = trim('nav-link ' . $class);
+    if (isset($item['post'])) {
+        $form_class = str_contains($class, 'only-mobile') ? 'nav-form only-mobile' : 'nav-form';
+        echo '<form method="POST" action="' . e($item['post']) . '" class="' . $form_class . '">' . csrf_field()
+            . '<button type="submit" class="' . e($class) . '">' . icon($item['icon']) . '<span>' . e($item['label']) . '</span></button></form>';
+        return;
     }
-    return $items;
+    $is_active = $item['key'] === $active;
+    echo '<a class="' . e($class) . ($is_active ? ' active' : '') . '" href="' . e($item['href']) . '"' . ($is_active ? ' aria-current="page"' : '') . '>'
+        . icon($item['icon']) . '<span>' . e($item['label']) . '</span>'
+        . (!empty($item['count']) ? '<span class="nav-count">' . (int) $item['count'] . '</span>' : '')
+        . '</a>';
 }
 
-function admin_nav(): array
+/** ปุ่มเมนู 3 ขีด (แสดงเฉพาะจอเล็ก) $dot = มีงานค้างในเมนู */
+function nav_toggle(bool $dot): void
 {
-    if (empty($_SESSION['admin_id'])) {
-        return [['key' => 'shop', 'label' => 'กลับหน้าร้าน', 'href' => '../index.php', 'icon' => 'store']];
-    }
+    echo '<button type="button" class="nav-toggle' . ($dot ? ' has-badge' : '') . '" aria-expanded="false" aria-controls="site-nav" aria-label="เปิดเมนู">'
+        . '<span></span><span></span><span></span></button>';
+}
+
+/** รายการในเมนูบัญชีของลูกค้า: จอคอมอยู่ในเมนูกางลง จอเล็กอยู่ในเมนู 3 ขีด */
+function account_menu(): array
+{
     return [
-        ['key' => 'dashboard', 'label' => 'ภาพรวม', 'href' => 'index.php', 'icon' => 'grid'],
-        ['key' => 'products', 'label' => 'สินค้า', 'href' => 'products.php', 'icon' => 'tag'],
-        ['key' => 'orders', 'label' => 'คำสั่งเช่า', 'href' => 'orders.php', 'icon' => 'truck'],
-        ['key' => 'returns', 'label' => 'การคืน', 'href' => 'returns.php', 'icon' => 'box-heart'],
-        ['key' => 'members', 'label' => 'สมาชิก', 'href' => 'members.php', 'icon' => 'card'],
-        ['key' => 'employees', 'label' => 'พนักงาน', 'href' => 'employees.php', 'icon' => 'people'],
+        ['key' => 'profile', 'label' => 'บัญชีของฉัน', 'href' => 'profile.php', 'icon' => 'user'],
+        ['key' => 'member', 'label' => 'สมาชิก', 'href' => 'member.php', 'icon' => 'card'],
         ['key' => 'logout', 'label' => 'ออกจากระบบ', 'post' => 'logout.php', 'icon' => 'logout'],
     ];
+}
+
+/** ปุ่มชื่อลูกค้าที่มุมขวาบน กดแล้วกางเมนูบัญชี (จอคอม) */
+function account_dropdown(string $active): void
+{
+    global $conn;
+    $name = (string) ($_SESSION['customers_name'] ?? '');
+    $first = trim(explode(' ', $name)[0] ?? '');
+    $customer = $conn instanceof mysqli ? find_customer($conn, $_SESSION['customers_id']) : null;
+    $member = $customer && is_member($customer);
+    $initial = $first !== '' ? mb_strtoupper(mb_substr($first, 0, 1)) : '?';
+    $is_active = in_array($active, ['profile', 'member'], true);
+    ?>
+    <div class="dropdown only-desktop">
+        <button type="button" class="dropdown-toggle account-btn<?php echo $is_active ? ' active' : ''; ?>" aria-expanded="false" aria-haspopup="true">
+            <span class="avatar"><?php echo e($initial); ?></span><span class="account-name">คุณ <?php echo e($first); ?></span>
+            <svg class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="dropdown-menu">
+            <div class="dropdown-head"><strong><?php echo e($name); ?></strong><span><?php echo $member ? 'สมาชิก' : 'ลูกค้าทั่วไป'; ?></span></div>
+            <a href="profile.php"><?php echo icon('user'); ?>บัญชีของฉัน</a>
+            <a href="member.php"><?php echo icon('card'); ?><?php echo $member ? 'สถานะสมาชิก' : 'สมัครสมาชิก'; ?></a>
+            <div class="dropdown-sep"></div>
+            <form method="POST" action="logout.php">
+                <?php echo csrf_field(); ?>
+                <button type="submit"><?php echo icon('logout'); ?>ออกจากระบบ</button>
+            </form>
+        </div>
+    </div>
+    <?php
+}
+
+/** เมนูหลังร้านแบ่งเป็นกลุ่ม พร้อมจำนวนงานค้าง (ไม่แสดงเมื่อเป็น 0) */
+function admin_menu(): array
+{
+    $counts = admin_counts();
+    return [
+        'งานประจำวัน' => [
+            ['key' => 'dashboard', 'label' => 'ภาพรวม', 'href' => 'index.php', 'icon' => 'grid'],
+            ['key' => 'orders', 'label' => 'คำสั่งเช่า', 'href' => 'orders.php', 'icon' => 'truck', 'count' => $counts['orders']],
+            ['key' => 'returns', 'label' => 'การคืน', 'href' => 'returns.php', 'icon' => 'box-heart', 'count' => $counts['returns']],
+        ],
+        'จัดการร้าน' => [
+            ['key' => 'products', 'label' => 'สินค้า', 'href' => 'products.php', 'icon' => 'tag'],
+            ['key' => 'members', 'label' => 'สมาชิก', 'href' => 'members.php', 'icon' => 'card', 'count' => $counts['members']],
+            ['key' => 'employees', 'label' => 'พนักงาน', 'href' => 'employees.php', 'icon' => 'people'],
+        ],
+    ];
+}
+
+/**
+ * จำนวนงานค้างของหลังร้าน นับครั้งเดียวต่อหน้า
+ * คำสั่งเช่า = คำสั่งที่รอรับเรื่อง + กระเป๋าที่รอจัดส่ง · การคืน = รอรับของคืน + รอตรวจสภาพ · สมาชิก = คำขอที่รออนุมัติ
+ */
+function admin_counts(): array
+{
+    static $counts = null;
+    global $conn;
+    if ($counts === null) {
+        $counts = ['orders' => 0, 'returns' => 0, 'members' => 0];
+        if ($conn instanceof mysqli && !empty($_SESSION['admin_id'])) {
+            $row = $conn->query("SELECT
+                (SELECT COUNT(DISTINCT order_id) FROM rentals WHERE rental_status = 'Pending')
+                    + (SELECT COUNT(*) FROM rentals WHERE rental_status IN ('Accepted', 'Preparing')) AS orders,
+                (SELECT COUNT(*) FROM rentals WHERE rental_status IN ('Returning', 'Received')) AS returns,
+                (SELECT COUNT(*) FROM membership_requests WHERE status = 'Pending') AS members")->fetch_assoc();
+            $counts = array_map('intval', $row);
+        }
+    }
+    return $counts;
 }
 
 /** แถบแจ้งเตือนวันคืนใต้ส่วนหัวของหน้าลูกค้า แสดงเมื่อมีกระเป๋าที่ครบกำหนดคืนพรุ่งนี้ วันนี้ หรือเกินกำหนด */

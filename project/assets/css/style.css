@@ -80,11 +80,11 @@ p { margin: 0 0 12px; }
     content: ""; position: absolute; left: 0; right: 0; bottom: calc(1px - var(--scallop)); height: var(--scallop);
     background: radial-gradient(circle at 50% 0, var(--merlot) calc(var(--scallop) - 0.5px), transparent var(--scallop)) 0 0 / calc(var(--scallop) * 2) var(--scallop) repeat-x;
 }
-.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 0 10px; }
+.header-inner { display: flex; align-items: center; gap: 14px; padding: 14px 32px 10px; }
 .brand { color: #fff; text-decoration: none; display: flex; flex-direction: column; line-height: 1.05; }
 .brand-name { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 500; font-size: 1.6rem; letter-spacing: 0.3px; }
 .brand-sub { font-size: 0.68rem; letter-spacing: 4px; text-transform: uppercase; color: var(--blush); margin-top: 4px; padding-left: 2px; }
-.nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .nav-form { margin: 0; }
 .nav-link {
     display: inline-flex; align-items: center; gap: 6px; position: relative;
@@ -95,6 +95,74 @@ p { margin: 0 0 12px; }
 .nav-link:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
 .nav-link.active { background: var(--blush); color: var(--merlot); }
 .nav-toggle { display: none; }
+.nav-outline { box-shadow: inset 0 0 0 1px rgba(245, 208, 198, 0.55); }
+.nav-outline:hover, .nav-outline.active { box-shadow: none; }
+.only-mobile, .nav-group, .mobile-only-nav { display: none; }
+
+/* ตะกร้าและเมนูบัญชีด้านขวา คั่นจากเมนูหลักด้วยเส้นบาง ๆ */
+.header-tools { display: flex; align-items: center; gap: 6px; padding-left: 14px; margin-left: 4px; border-left: 1px solid rgba(255, 255, 255, 0.18); }
+.header-tools.solo { margin-left: auto; padding-left: 0; border-left: 0; }
+.icon-btn {
+    position: relative; width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center;
+    color: #f6e7ea; text-decoration: none; transition: background 0.2s;
+}
+.icon-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.icon-btn.active { background: var(--blush); color: var(--merlot); }
+.icon-btn .icon { width: 22px; height: 22px; }
+.icon-count {
+    position: absolute; top: 1px; right: -1px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: var(--rose); color: #fff; font-size: 0.7rem; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--merlot);
+}
+.dropdown { position: relative; }
+.account-btn {
+    display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border: 0; border-radius: 999px; cursor: pointer;
+    background: rgba(255, 255, 255, 0.1); color: #fff; font: inherit; font-size: 0.92rem; transition: background 0.2s;
+}
+.account-btn:hover, .dropdown.open .account-btn { background: rgba(255, 255, 255, 0.18); }
+.account-btn.active .avatar { box-shadow: 0 0 0 2px var(--blush); }
+.account-btn .chevron { width: 16px; height: 16px; transition: transform 0.2s; }
+.dropdown.open .chevron { transform: rotate(180deg); }
+.avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--blush); color: var(--merlot); display: grid; place-items: center; font-weight: 600; }
+.account-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dropdown-menu {
+    display: none; position: absolute; right: 0; top: calc(100% + 10px); width: 230px; padding: 6px; z-index: 20;
+    background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-hover);
+}
+.dropdown.open .dropdown-menu { display: block; }
+.dropdown-head { padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line); line-height: 1.4; }
+.dropdown-head strong { display: block; color: var(--merlot); font-weight: 600; }
+.dropdown-head span { font-size: 0.82rem; color: var(--muted); }
+.dropdown-menu a, .dropdown-menu button {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 10px;
+    background: none; color: var(--text); font: inherit; font-size: 0.92rem; text-decoration: none; cursor: pointer; text-align: left;
+}
+.dropdown-menu a:hover, .dropdown-menu button:hover { background: var(--petal); color: var(--merlot); }
+.dropdown-menu .icon { color: var(--rose); }
+.dropdown-menu form { margin: 0; }
+.dropdown-sep { border-top: 1px solid var(--line); margin: 4px 6px; }
+
+/* ---------- หลังร้าน: เมนูแถบซ้าย ---------- */
+.admin-shell { flex: 1; display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 32px; align-items: start; padding: 30px 32px 64px; }
+.admin-main { padding: 0; min-width: 0; max-width: 1240px; }
+.admin-side {
+    position: sticky; top: 20px; padding: 12px 10px 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.side-group { padding: 12px 12px 6px; font-size: 0.75rem; letter-spacing: 1px; color: var(--muted); }
+.side-group:first-child { padding-top: 4px; }
+.side-link {
+    position: relative; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px;
+    color: var(--text); text-decoration: none; font-size: 0.94rem; transition: background 0.2s, color 0.2s;
+}
+.side-link .icon { color: var(--rose); }
+.side-link:hover { background: var(--petal); color: var(--merlot); }
+.side-link.active { background: var(--blush-soft); color: var(--merlot); font-weight: 600; }
+.side-link.active .icon { color: var(--merlot); }
+.side-link.active::before { content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--merlot); }
+.side-count {
+    margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+    background: var(--rose); color: #fff; font-size: 0.72rem; font-weight: 600; display: grid; place-items: center;
+}
 .nav-count {
     min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--rose); color: #fff;
     font-size: 0.72rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
@@ -204,7 +272,7 @@ p { margin: 0 0 12px; }
 /* ---------- ป้ายเดโมและแถบแจ้งเตือนวันคืน ---------- */
 /* ป้ายเดโมข้างโลโก้ (โหมดเดโม) */
 .demo-badge {
-    flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; margin-right: auto;
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px;
     font-size: 0.66rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap;
 }
 .demo-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -356,7 +424,18 @@ a.stat-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px)
     .product-detail, .form-grid.two-cols { grid-template-columns: 1fr; }
 
     /* เมนู 3 ขีด: ปุ่มอยู่ขวาของโลโก้ กดแล้วรายการเมนูเลื่อนลงมาเต็มความกว้าง */
-    .header-inner { flex-wrap: wrap; padding: 12px 0 8px; }
+    .header-inner { flex-wrap: wrap; gap: 10px; padding: 12px 16px 8px; }
+    .header-tools, .header-tools.solo { margin-left: auto; padding-left: 0; border-left: 0; gap: 8px; }
+    .brand-name { white-space: nowrap; }
+    .header-inner > .brand, .header-inner > .demo-badge { flex-shrink: 0; }
+    .icon-btn { width: 40px; height: 40px; }
+    .only-desktop { display: none !important; }
+    .only-mobile, .mobile-only-nav { display: flex; }
+    .nav-group { display: block; padding: 10px 14px 2px; font-size: 0.75rem; letter-spacing: 1px; color: var(--blush); }
+    .nav-group:empty { padding: 4px 0 0; margin: 4px 0; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+
+    .admin-shell { display: block; padding: 24px 16px 56px; }
+    .admin-side { display: none; }
     .brand-name { font-size: 1.4rem; }
     .demo-role { display: none; }
     .section-title { gap: 8px; }
@@ -406,8 +485,10 @@ a.stat-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px)
     .nav-open .nav-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
     .nav-open .nav-toggle span:nth-child(2) { opacity: 0; }
     .nav-open .nav-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-    .nav { display: none; flex-basis: 100%; flex-direction: column; gap: 2px; padding: 6px 0 4px; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+    .nav, .mobile-only-nav { display: none; order: 10; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 2px; margin-left: 0; padding: 6px 0 4px; border-top: 1px solid rgba(255, 255, 255, 0.15); }
     .nav-open .nav { display: flex; }
+    .nav .only-mobile { display: flex; }
+    .nav-form.only-mobile { display: block; }
     .nav-form, .nav-form .nav-link { width: 100%; }
     .nav-link { padding: 11px 14px; border-radius: 12px; font-size: 1rem; justify-content: flex-start; }
     .nav-link .nav-count { margin-left: auto; }
@@ -450,4 +531,20 @@ a.stat-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px)
     .stat-card .stat-num { font-size: 1.6rem; }
     .footer-note { text-align: center; }
     .reminder-bar a { margin-left: 0; }
+}
+
+/* โทรศัพท์จอแคบ: โลโก้ ป้ายเดโม ตะกร้า และปุ่มเมนูต้องอยู่แถวเดียวกัน */
+@media (max-width: 400px) {
+    .header-inner { gap: 8px; }
+    .brand-name { font-size: 1.2rem; }
+    .brand-sub { letter-spacing: 3px; }
+    .demo-badge { padding: 2px 8px; letter-spacing: 1px; }
+    .header-tools, .header-tools.solo { gap: 4px; }
+}
+
+/* จอแคบมาก (320px) */
+@media (max-width: 340px) {
+    .brand-name { font-size: 1.05rem; }
+    .brand-sub { font-size: 0.6rem; letter-spacing: 2px; }
+    .demo-badge::before { display: none; }
 }

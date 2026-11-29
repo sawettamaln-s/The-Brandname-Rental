@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$already_member && !$pending) {
     }
 }
 
-page_start('สมัครสมาชิก', 'shop', 'profile');
+page_start('สมัครสมาชิก', 'shop', 'member');
 ?>
 <div class="page-narrow">
     <div class="card payment">
