@@ -10,6 +10,12 @@ function page_base(string $area): string
     return $area === 'admin' ? '../' : '';
 }
 
+/** ลิงก์ไฟล์ใน assets/ ต่อท้ายด้วยเวลาที่แก้ไฟล์ล่าสุด เมื่ออัปโหลดไฟล์ใหม่ชื่อเดิม เบราว์เซอร์จะโหลดใหม่เองแทนการใช้ไฟล์เก่าที่จำไว้ */
+function asset_url(string $path, string $area = 'shop'): string
+{
+    return page_base($area) . 'assets/' . $path . '?v=' . (int) @filemtime(APP_ROOT . '/assets/' . $path);
+}
+
 /** URL เต็มของหน้าแรกของเว็บ (ลงท้ายด้วย /) ใช้กับ og:image ที่ต้องเป็น URL เต็ม */
 function site_root_url(string $area): string
 {
@@ -53,8 +59,7 @@ function page_start(string $title, string $area = 'shop', string $active = ''): 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Noto+Serif+Thai:wght@500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-    <?php // เลขเวอร์ชันจากเวลาที่แก้ไฟล์ล่าสุด: อัปโหลด CSS ใหม่แล้วเบราว์เซอร์โหลดใหม่เอง ไม่ใช้ไฟล์เก่าที่จำไว้ ?>
-    <link rel="stylesheet" href="<?php echo $base; ?>assets/css/style.css?v=<?php echo (int) @filemtime(APP_ROOT . '/assets/css/style.css'); ?>">
+    <link rel="stylesheet" href="<?php echo e(asset_url('css/style.css', $area)); ?>">
 </head>
 <body class="area-<?php echo e($area); ?>">
 <header class="site-header">

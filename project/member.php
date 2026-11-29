@@ -47,7 +47,7 @@ page_start('สมัครสมาชิก', 'shop', 'profile');
         <?php elseif ($pending): ?>
             <div class="alert alert-info">ได้รับสลิปแล้ว ร้านจะตรวจและเปิดสิทธิ์ให้เร็ว ๆ นี้ค่ะ</div>
         <?php else: ?>
-            <img src="assets/images/qrcode.png" alt="QR Code สำหรับการชำระเงิน">
+            <img src="<?php echo e(asset_url('images/qrcode.png')); ?>" alt="QR Code สำหรับการชำระเงิน">
             <div class="total" style="margin-bottom: 16px;"><?php echo baht(MEMBER_FEE); ?></div>
             <?php error_alert($upload_error); ?>
             <form action="member.php" method="post" enctype="multipart/form-data" class="form-grid" style="text-align: left;">

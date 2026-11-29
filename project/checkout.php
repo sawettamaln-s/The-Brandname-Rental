@@ -22,7 +22,7 @@ page_start('ชำระเงิน', 'shop', 'cart');
     <div class="card payment">
         <h1>ชำระเงิน</h1>
         <?php render_alert(take_flash()); ?>
-        <img src="assets/images/qrcode.png" alt="QR Code สำหรับการชำระเงิน">
+        <img src="<?php echo e(asset_url('images/qrcode.png')); ?>" alt="QR Code สำหรับการชำระเงิน">
         <div class="total"><?php echo baht($total); ?></div>
         <p class="muted">ค่าเช่า <?php echo count($lines); ?> ใบ <?php echo baht($total - $deposit_total); ?> + มัดจำ <?php echo baht($deposit_total); ?></p>
         <form action="confirm_order.php" method="POST" enctype="multipart/form-data" class="form-grid" style="text-align: left;">
