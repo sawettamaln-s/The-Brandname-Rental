@@ -1,15 +1,14 @@
 <?php
-// โหมดเดโม: รีเซ็ตข้อมูลอัตโนมัติ แถบบัญชีทดลอง และการล็อกบัญชีทดลอง
+// โหมดเดโม: รีเซ็ตข้อมูลอัตโนมัติ ป้ายเดโม บัญชีทดลองที่กรอกไว้ในหน้าเข้าสู่ระบบ และการล็อกบัญชีทดลอง
 // เปิดด้วย 'demo_mode' => true ใน config.local.php
 
 const DEMO_STAMP_FILE = APP_ROOT . '/uploads/.demo-reset-at';
 const DEMO_SLIP_SAMPLE = APP_ROOT . '/assets/images/demo-slip.png';
 
-// บัญชีทดลองที่แสดงบนแถบเดโม (ต้องตรงกับข้อมูลใน schema.sql)
-const DEMO_ACCOUNTS = [
-    ['role' => 'ลูกค้าทั่วไป', 'user' => 'chaiya@gmail.com', 'pass' => 'demo1234'],
-    ['role' => 'ลูกค้าสมาชิก', 'user' => 'thanawat@gmail.com', 'pass' => 'demo1234'],
-    ['role' => 'แอดมิน', 'user' => 'admin', 'pass' => 'Admin@1234'],
+// บัญชีทดลองที่กรอกไว้ในหน้าเข้าสู่ระบบของแต่ละฝั่ง (ต้องตรงกับข้อมูลใน schema.sql)
+const DEMO_LOGINS = [
+    'shop' => ['user' => 'chaiya@gmail.com', 'pass' => 'demo1234'],
+    'admin' => ['user' => 'admin', 'pass' => 'Admin@1234'],
 ];
 
 function demo_mode(): bool
@@ -109,18 +108,25 @@ function reset_demo(mysqli $conn): bool
     }
 }
 
-/** แถบเดโมใต้ส่วนหัว: บอกว่าเป็นเว็บทดลองและบัญชีที่ใช้ได้ */
-function demo_banner(string $base): void
+/** ป้ายเดโมมุมขวาบนของแถบลาย บอกว่ากำลังดูฝั่งผู้เช่าหรือฝั่งหลังร้าน */
+function demo_badge(string $area): string
 {
     if (!demo_mode()) {
-        return;
+        return '';
     }
-    $parts = [];
-    foreach (DEMO_ACCOUNTS as $account) {
-        $parts[] = e($account['role']) . ' <code>' . e($account['user']) . '</code> / <code>' . e($account['pass']) . '</code>';
+    return $area === 'admin'
+        ? '<span class="demo-badge admin">Demo · Admin</span>'
+        : '<span class="demo-badge customer">Demo · Customer</span>';
+}
+
+/**
+ * บัญชีทดลองที่จะกรอกไว้ในหน้าเข้าสู่ระบบ: ['user' => ..., 'pass' => ...] หรือ null
+ * กรอกเฉพาะตอนเปิดหน้าครั้งแรก ไม่กรอกหลังส่งฟอร์มที่เข้าไม่สำเร็จ (คงค่าที่ผู้ใช้พิมพ์ไว้)
+ */
+function demo_login_prefill(string $area): ?array
+{
+    if (!demo_mode() || $_SERVER['REQUEST_METHOD'] === 'POST') {
+        return null;
     }
-    echo '<div class="demo-bar"><div class="container">'
-        . '<strong>เว็บเดโม</strong> ข้อมูลรีเซ็ตทุกวัน · ' . implode(' · ', $parts)
-        . ' · <a href="' . e($base) . 'admin/login.php">หลังร้าน</a>'
-        . '</div></div>';
+    return DEMO_LOGINS[$area] ?? null;
 }

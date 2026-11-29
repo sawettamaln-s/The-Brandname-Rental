@@ -167,6 +167,16 @@ p { margin: 0 0 12px; }
 .radio-row label { display: flex; align-items: center; gap: 6px; font-weight: 400; white-space: nowrap; color: var(--text); }
 .radio-row input { width: auto; margin: 0; accent-color: var(--merlot); }
 .full { grid-column: 1 / -1; }
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 46px; }
+.password-toggle {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px;
+    background: transparent; color: var(--muted); cursor: pointer;
+}
+.password-toggle:hover { color: var(--merlot); background: var(--petal); }
+.password-toggle:focus-visible { outline: 2px solid var(--rose); outline-offset: 1px; }
+.password-toggle .icon { width: 20px; height: 20px; }
 
 /* ---------- ตาราง ---------- */
 .table-wrap { overflow-x: auto; max-width: 100%; }
@@ -194,10 +204,23 @@ p { margin: 0 0 12px; }
 .problem { color: var(--danger); font-size: 0.85rem; margin-top: 4px; }
 .row-problem td { background: var(--danger-soft); }
 
-/* ---------- แถบเดโมและแถบแจ้งเตือนวันคืน ---------- */
-.demo-bar { background: var(--petal); color: var(--plum); border-bottom: 1px dashed var(--rose-soft); font-size: 0.82rem; padding: 7px 0; }
-.demo-bar code { background: #fff; border: 1px solid var(--line); padding: 0 6px; border-radius: 6px; font-size: 0.8rem; color: var(--merlot); }
-.demo-bar a { color: var(--merlot); font-weight: 600; white-space: nowrap; }
+/* ---------- ป้ายเดโมและแถบแจ้งเตือนวันคืน ---------- */
+/* ป้ายเดโมมุมขวาบนของแถบลาย (โหมดเดโม) ข้อความเดิมของแถบเลื่อนไปชิดซ้าย */
+.top-strip .container.has-badge { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }
+.demo-badge {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 999px;
+    font-size: 0.66rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; white-space: nowrap;
+}
+.demo-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.demo-badge.customer { background: var(--merlot); }
+.demo-badge.admin { background: var(--mint-ink); }
+.auth-note { text-align: center; font-size: 0.85rem; color: var(--muted); margin: -4px 0 18px; }
+.demo-note {
+    display: flex; gap: 10px; align-items: flex-start; background: var(--petal); border: 1px dashed var(--rose-soft);
+    border-radius: 12px; padding: 10px 14px; margin: 0 0 20px; font-size: 0.88rem; color: var(--plum);
+}
+.demo-note .icon { flex-shrink: 0; margin-top: 3px; color: var(--rose); }
+.demo-note strong { color: var(--merlot); font-weight: 600; }
 .reminder-bar { background: var(--mint-soft); color: var(--mint-ink); font-size: 0.9rem; padding: 10px 0; }
 .reminder-bar .container { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .reminder-bar.urgent { background: var(--danger-soft); color: var(--danger); }

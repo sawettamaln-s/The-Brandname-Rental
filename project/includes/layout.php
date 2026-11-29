@@ -33,7 +33,10 @@ function page_start(string $title, string $area = 'shop', string $active = ''): 
 </head>
 <body class="area-<?php echo e($area); ?>">
 <div class="top-strip">
-    <div class="container"><?php echo $area === 'admin' ? 'ระบบหลังร้าน' : 'เช่ารายวัน 1–' . MAX_RENTAL_DAYS . ' วัน · สมาชิกไม่ต้องวางมัดจำ'; ?></div>
+    <div class="container<?php echo demo_mode() ? ' has-badge' : ''; ?>">
+        <span><?php echo $area === 'admin' ? 'ระบบหลังร้าน' : 'เช่ารายวัน 1–' . MAX_RENTAL_DAYS . ' วัน · สมาชิกไม่ต้องวางมัดจำ'; ?></span>
+        <?php echo demo_badge($area); ?>
+    </div>
 </div>
 <header class="site-header">
     <div class="container header-inner">
@@ -61,7 +64,6 @@ function page_start(string $title, string $area = 'shop', string $active = ''): 
         </nav>
     </div>
 </header>
-<?php demo_banner($base); ?>
 <?php if ($area === 'shop') { reminder_banner(); } ?>
 <main class="container page">
     <?php
@@ -94,6 +96,26 @@ function page_end(): void
         toggle.setAttribute('aria-label', open ? 'ปิดเมนู' : 'เปิดเมนู');
     });
 })();
+
+// ช่องรหัสผ่าน: ปุ่มรูปตาสำหรับแสดง/ซ่อนรหัส ช่องที่มี data-reveal เริ่มแบบแสดงรหัส (บัญชีทดลองที่กรอกไว้ในโหมดเดโม)
+document.querySelectorAll('.field input[type="password"]').forEach(function (input) {
+    const wrap = document.createElement('div');
+    wrap.className = 'password-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'password-toggle';
+    wrap.appendChild(button);
+    function show(visible) {
+        input.type = visible ? 'text' : 'password';
+        button.innerHTML = visible ? <?php echo json_encode(icon('eye')); ?> : <?php echo json_encode(icon('eye-off')); ?>;
+        button.setAttribute('aria-label', visible ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
+        button.setAttribute('aria-pressed', visible ? 'true' : 'false');
+    }
+    button.addEventListener('click', function () { show(input.type === 'password'); });
+    show(input.hasAttribute('data-reveal'));
+});
 
 // ตารางบนจอเล็กแสดงเป็นการ์ด: ใส่ชื่อคอลัมน์ให้แต่ละช่อง (data-label) และห่อเนื้อหาในช่องไว้ใน div เดียว
 // CSS จะเปลี่ยนรูปแบบเฉพาะตารางที่มีคลาส is-cards ถ้า JavaScript ไม่ทำงาน ตารางยังเลื่อนซ้ายขวาได้ตามเดิม

@@ -44,6 +44,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $stmt->execute();
             $stmt->close();
             flash("สร้างบัญชีเรียบร้อยแล้ว เข้าสู่ระบบได้เลยค่ะ");
+            $_SESSION['registered_email'] = $email;
             redirect("login.php");
         }
     }
@@ -55,6 +56,9 @@ page_start('สร้างบัญชี', 'shop', 'register');
 <div class="card auth-card wide">
     <div class="auth-kicker">Welcome</div>
     <h1>สร้างบัญชี</h1>
+    <?php if (demo_mode()): ?>
+        <div class="demo-note"><?php echo icon('info'); ?><div><strong>เว็บทดลอง</strong> ใช้ข้อมูลสมมติได้เลยค่ะ ข้อมูลจะถูกล้างทุกวัน</div></div>
+    <?php endif; ?>
     <?php error_alert($error); ?>
     <form method="POST" class="form-grid two-cols">
         <?php echo csrf_field(); ?>

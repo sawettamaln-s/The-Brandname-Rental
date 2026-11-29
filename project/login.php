@@ -24,6 +24,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $error = "อีเมลหรือรหัสผ่านไม่ถูกต้องค่ะ";
 }
 
+// หลังสร้างบัญชีกรอกอีเมลที่เพิ่งสมัครไว้ให้ ไม่อย่างนั้นในโหมดเดโมกรอกบัญชีทดลองไว้ให้
+$registered_email = $_SESSION['registered_email'] ?? '';
+unset($_SESSION['registered_email']);
+$demo = $registered_email === '' ? demo_login_prefill('shop') : null;
+$email_value = $registered_email !== '' ? $registered_email : ($demo['user'] ?? input('email'));
+
 page_start('เข้าสู่ระบบ', 'shop', 'login');
 ?>
 <div class="card auth-card">
@@ -31,15 +37,18 @@ page_start('เข้าสู่ระบบ', 'shop', 'login');
     <h1>เข้าสู่ระบบ</h1>
     <?php render_alert(take_flash()); ?>
     <?php error_alert($error); ?>
+    <?php if ($demo): ?>
+        <p class="auth-note">กรอกบัญชีทดลองไว้ให้แล้ว กดเข้าสู่ระบบได้เลยค่ะ</p>
+    <?php endif; ?>
     <form method="POST" class="form-grid">
         <?php echo csrf_field(); ?>
         <div class="field">
             <label for="email">อีเมล</label>
-            <input type="email" name="email" id="email" value="<?php echo e(input('email')); ?>" required autofocus>
+            <input type="email" name="email" id="email" value="<?php echo e($email_value); ?>" required autofocus>
         </div>
         <div class="field">
             <label for="password">รหัสผ่าน</label>
-            <input type="password" name="password" id="password" required>
+            <input type="password" name="password" id="password" required<?php echo $demo ? ' value="' . e($demo['pass']) . '" data-reveal' : ''; ?>>
         </div>
         <button type="submit" class="btn btn-block">เข้าสู่ระบบ</button>
     </form>

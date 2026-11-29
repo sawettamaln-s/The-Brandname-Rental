@@ -4,7 +4,7 @@ require_once 'includes/db.php';
 $current = current_customer($conn);
 $customer_id = $current['customers_id'];
 $error = '';
-// โหมดเดโม: บัญชีทดลองเปลี่ยนอีเมลไม่ได้ เพื่อให้คนต่อไปยังล็อกอินด้วยอีเมลบนแถบเดโมได้
+// โหมดเดโม: บัญชีทดลองเปลี่ยนอีเมลไม่ได้ เพื่อให้คนต่อไปยังล็อกอินด้วยบัญชีทดลองที่กรอกไว้ในหน้าเข้าสู่ระบบได้
 $email_locked = is_seed_account($customer_id);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
