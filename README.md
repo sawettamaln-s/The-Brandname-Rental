@@ -92,7 +92,7 @@ stateDiagram-v2
 
 ## ฐานข้อมูล
 
-ออกแบบตามหลัก Normalization (รายละเอียดในรายงานวิชา และไฟล์ MySQL Workbench `database/project.mwb`)
+ออกแบบตามหลัก Normalization (โครงสร้างอยู่ในไฟล์ MySQL Workbench `database/project.mwb`)
 
 ```mermaid
 erDiagram
